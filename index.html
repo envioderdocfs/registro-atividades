@@ -86,7 +86,7 @@ h4 {color:#6A1B9A; margin:20px 0 10px; font-size:16px; text-align:left;}
   <p>Para continuar, contate o Administrador.</p>
   <label style="color:#c62828; margin-top:25px; text-align:center; display:block;">Senha de Administrador</label>
   <input type="password" id="senhaExpirada" placeholder="Digite a senha">
-  <button class="btn-senha" style="background:#6A1B9A; color:white; margin-top:15px;" onclick="verificarAcessoExpirado()">Acessar Painel</button>
+  <button type="button" class="btn-senha" style="background:#6A1B9A; color:white; margin-top:15px;" onclick="verificarAcessoExpirado()">Acessar Painel</button>
   <p id="erroExpirada" class="aviso-senha-erro">Senha incorreta! Tente novamente.</p>
   <p style="margin-top:20px; font-size:13px; color:#666;">Desenvolvido por Cristiano Bastos</p>
 </div>
@@ -128,7 +128,7 @@ h4 {color:#6A1B9A; margin:20px 0 10px; font-size:16px; text-align:left;}
     <label>5. Data da Atividade *</label>
     <input type="date" id="dataAtividade">
 
-    <label>6. Fotos (pode selecionar várias) 📸</label>
+    <label>6. Fotos (pode selecionar várias)</label>
     <input type="file" id="inputFotos" accept="image/*" multiple style="display:none;" onchange="processarFotos(this.files)">
     <button type="button" class="btn-foto" onclick="document.getElementById('inputFotos').click()">Selecionar Fotos</button>
     <div class="preview-fotos" id="previewFotos"></div>
@@ -201,14 +201,14 @@ h4 {color:#6A1B9A; margin:20px 0 10px; font-size:16px; text-align:left;}
     </div>
 
     <button type="button" id="btnCopiar" class="btn-azul" style="display:none; margin-top:15px;" onclick="copiarMensagem()">Copiar Mensagem</button>
-    <div id="avisoCopiado" class="aviso-copiar">✅ Mensagem copiada!</div>
+    <div id="avisoCopiado" class="aviso-copiar">Mensagem copiada!</div>
 
     <div id="sucessoMsg" class="sucesso-msg">Mensagem pronta para envio!</div>
 
-    <div id="sucessoPlanilha" class="sucesso-salvo-planilha">✅ Dados e foto(s) salvos com sucesso!</div>
-    <div id="erroPlanilha" class="erro-salvo">❌ Erro ao salvar: <span id="textoErro"></span></div>
+    <div id="sucessoPlanilha" class="sucesso-salvo-planilha">Dados e foto(s) salvos com sucesso!</div>
+    <div id="erroPlanilha" class="erro-salvo">Erro ao salvar: <span id="textoErro"></span></div>
 
-    <button type="button" id="btnSalvarPlanilha" class="btn-salvar" style="display:none;" onclick="salvarNaPlanilha()">💾 Salvar na Planilha</button>
+    <button type="button" id="btnSalvarPlanilha" class="btn-salvar" style="display:none;" onclick="salvarNaPlanilha()">Salvar na Planilha</button>
     <button type="button" id="btnWpp" class="btn-whatsapp" style="display:none;" onclick="abrirWpp()">Enviar para o Grupo</button>
     <button type="button" id="btnNovo" class="btn-laranja" style="display:none;" onclick="novoRegistro()">Novo Registro</button>
   </div>
@@ -244,7 +244,7 @@ h4 {color:#6A1B9A; margin:20px 0 10px; font-size:16px; text-align:left;}
 
     <div class="aba-conteudo" id="aba1">
       <h4>Links dos Grupos do WhatsApp</h4>
-      <p class="aviso-pequeno" style="color:green; font-weight:bold;">✅ Links já configurados — prontos para uso!</p>
+      <p class="aviso-pequeno" style="color:green; font-weight:bold;">Links já configurados — prontos para uso!</p>
       <label>Elétrica</label>
       <input type="text" id="linkEle" value="https://chat.whatsapp.com/E0NTlX2jqwa6BAOnYFiWFi" readonly style="background:#e8f5e9; border-color:#2e7d32;">
       <label>Mecânica</label>
@@ -562,12 +562,15 @@ function limparSelecao() {
 }
 
 function montarMensagem() {
-  const area = document.querySelector('input[name="area"]:checked')?.value;
+  const area = document.querySelector('input[name="area"]:checked')?.value?.trim();
   const quem = document.getElementById('quemEnvia').value.trim();
   const desc = document.getElementById('desc').value.trim();
   const local = document.getElementById('local').value.trim();
-  const data = document.getElementById('dataAtividade').value;
+  const data = document.getElementById('dataAtividade').value.trim();
   const temporario = document.getElementById('participanteTemporario').value.trim();
+  const status = document.getElementById('status').value.trim();
+  const materiais = document.getElementById('materiais').value.trim();
+  const obs = document.getElementById('obs').value.trim();
 
   if (!area) return alert('Selecione a Área Responsável!');
   if (!quem) return alert('Informe seu Nome!');
@@ -577,28 +580,42 @@ function montarMensagem() {
   if (!selecionados.length && !temporario) return alert('Selecione os Participantes!');
 
   const apoio = [];
-  if (document.getElementById('apoioEle').checked) apoio.push(`Apoio Elétrica: ${document.getElementById('nomeEle').value || 'não informado'}`);
-  if (document.getElementById('apoioMec').checked) apoio.push(`Apoio Mecânica: ${document.getElementById('nomeMec').value || 'não informado'}`);
-  if (document.getElementById('apoioCiv').checked) apoio.push(`Apoio Civil: ${document.getElementById('nomeCiv').value || 'não informado'}`);
+  if (document.getElementById('apoioEle').checked) {
+    const nomeEle = document.getElementById('nomeEle').value.trim();
+    if (nomeEle) apoio.push(`Apoio Elétrica: ${nomeEle}`);
+  }
+  if (document.getElementById('apoioMec').checked) {
+    const nomeMec = document.getElementById('nomeMec').value.trim();
+    if (nomeMec) apoio.push(`Apoio Mecânica: ${nomeMec}`);
+  }
+  if (document.getElementById('apoioCiv').checked) {
+    const nomeCiv = document.getElementById('nomeCiv').value.trim();
+    if (nomeCiv) apoio.push(`Apoio Civil: ${nomeCiv}`);
+  }
 
-  let participantesTexto = selecionados.join(', ');
-  if (temporario) participantesTexto += (participantesTexto ? ', ' : '') + temporario + ' (Temporário)';
+  let participantesTexto = selecionados.join(', ').trim();
+  if (temporario) {
+    participantesTexto += (participantesTexto ? ', ' : '') + temporario + ' (Temporário)';
+  }
 
-  mensagemFinal = `REGISTRO DE ATIVIDADE - ${area}
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📅 Data/Hora: ${new Date().toLocaleString('pt-BR')}
-👤 Responsável: ${quem}
-📍 Local: ${local}
-📆 Data Atividade: ${data}
-📝 Descrição:
-${desc}
-👥 Participantes:
-${participantesTexto}
-${apoio.length ? '🤝 Apoio:\n' + apoio.join('\n') : ''}
-📊 Status: ${document.getElementById('status').value}
-📦 Materiais Pendentes: ${document.getElementById('materiais').value.trim() || 'Nenhum'}
-📌 Observações: ${document.getElementById('obs').value.trim() || 'Nenhuma'}
-📸 Fotos anexadas: ${fotosBase64.length}`;
+  const linhas = [
+    `REGISTRO DE ATIVIDADE - ${area}`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `Data/Hora: ${new Date().toLocaleString('pt-BR')}`
+  ];
+
+  if (quem) linhas.push(`Responsável: ${quem}`);
+  if (local) linhas.push(`Local: ${local}`);
+  if (data) linhas.push(`Data Atividade: ${data}`);
+  if (desc) linhas.push(`Descrição:\n${desc}`);
+  if (participantesTexto) linhas.push(`Participantes:\n${participantesTexto}`);
+  if (apoio.length) linhas.push(`Apoio:\n${apoio.join('\n')}`);
+  if (status) linhas.push(`Status: ${status}`);
+  if (materiais) linhas.push(`Materiais Pendentes: ${materiais}`);
+  if (obs) linhas.push(`Observações: ${obs}`);
+  if (fotosBase64.length > 0) linhas.push(`Fotos anexadas: ${fotosBase64.length}`);
+
+  mensagemFinal = linhas.join('\n');
 
   document.getElementById('textoMensagem').textContent = mensagemFinal;
   document.getElementById('previa').style.display = 'block';
@@ -679,3 +696,4 @@ document.addEventListener('DOMContentLoaded', iniciar);
 
 </body>
 </html>
+```[cite: 1]
